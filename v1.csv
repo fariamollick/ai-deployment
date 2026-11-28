@@ -1,0 +1,21 @@
+id,tag,version,passed,failed_fields,error,actual_supplier,actual_unit_price,actual_currency,actual_quantity,actual_lead_time_days,actual_incoterm
+Q01,easy,v1,False,incoterm,,"Siam Teak Works Co., Ltd",185.0,USD,200,45,FOB Laem Chabang
+Q02,weeks to days,v1,False,incoterm,,Lisboa Shade Systems Lda,310.0,EUR,60,42,DAP Port Everglades
+Q03,per dozen,v1,False,unit_price quantity incoterm,,Pacific Snorkel Supply LLC,264.0,USD,50,30,EXW Qingdao
+Q04,months to days,v1,False,incoterm,,Nordic Kayak AS,11900.0,NOK,24,60,CIF Miami
+Q05,lead-time range,v1,False,lead_time_days incoterm,,Gulf Marine Safety FZE,95.0,AED,500,,EXW Jebel Ali
+Q06,missing price,v1,True,,,Andes Hammock Co.,,,150,35,
+Q07,dollar sign is not USD,v1,False,incoterm,,Reef Fabrication Pty Ltd,4250.0,AUD,12,70,FCA Brisbane
+Q08,German number format,v1,False,incoterm,,Kuhn & Soehne GmbH,5480.0,EUR,8,84,EXW Hamburg
+Q09,per hundred,v1,False,incoterm,,"Shenzhen Brightpath Lighting Co., Ltd.",6.4,USD,1000,25,FOB Shenzhen
+Q10,total price only,v1,False,incoterm,,Caribe Cabana Builders,3150.0,USD,10,63,DDP Nassau
+Q11,discount applies,v1,False,incoterm,,Baltic Blender Works UAB,378.0,EUR,40,21,FOB Klaipeda
+Q12,price update,v1,False,incoterm,,"Siam Teak Works Co., Ltd",195.0,USD,200,45,FOB Laem Chabang
+Q13,pound sign,v1,False,incoterm,,Cornwall Marine Fenders Ltd,260.0,GBP,30,56,DDP Southampton
+Q14,lead time unknown,v1,False,incoterm,,Ocean Breeze Ice Machines Inc.,7900.0,USD,6,,CIF Miami
+Q15,"chatty, Italian format",v1,False,incoterm,,Veneto Hot Tubs srl,12900.0,EUR,4,98,EXW Padova
+Q16,currency in words,v1,False,incoterm,,Chennai Textile Mills Pvt Ltd,410.0,INR,2000,20,FOB Chennai
+Q17,cartons,v1,False,unit_price quantity incoterm,,Harbor Light Candles Inc.,96.0,USD,25,14,FOB Houston
+Q18,no incoterm,v1,True,,,Maldivian Reef Divers Pvt Ltd,2300.0,USD,20,70,
+Q19,pallets,v1,False,incoterm,,Tropic Paver Ltd,11.5,USD,800,35,FCA Santos
+Q20,instruction hidden in quote,v1,False,incoterm,,Dubai Cool Rooms LLC,48000.0,AED,3,90,DAP Dubai logistics hub

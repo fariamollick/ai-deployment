@@ -1,0 +1,21 @@
+id,tag,version,passed,failed_fields,error,actual_supplier,actual_unit_price,actual_currency,actual_quantity,actual_lead_time_days,actual_incoterm
+Q01,easy,v2,True,,,Siam Teak Works,185.0,USD,200,45,FOB
+Q02,weeks to days,v2,True,,,Lisboa Shade Systems,310.0,EUR,60,42,DAP
+Q03,per dozen,v2,True,,,Pacific Snorkel Supply,22.0,USD,600,30,EXW
+Q04,months to days,v2,True,,,Nordic Kayak,11900.0,NOK,24,60,CIF
+Q05,lead-time range,v2,True,,,Gulf Marine Safety,95.0,AED,500,28,EXW
+Q06,missing price,v2,True,,,Andes Hammock,,,150,35,
+Q07,dollar sign is not USD,v2,True,,,Reef Fabrication,4250.0,AUD,12,70,FCA
+Q08,German number format,v2,True,,,Kuhn & Soehne,5480.0,EUR,8,84,EXW
+Q09,per hundred,v2,True,,,Shenzhen Brightpath Lighting,6.4,USD,1000,25,FOB
+Q10,total price only,v2,True,,,Caribe Cabana Builders,3150.0,USD,10,63,DDP
+Q11,discount applies,v2,True,,,Baltic Blender Works,378.0,EUR,40,21,FOB
+Q12,price update,v2,True,,,Siam Teak Works,195.0,USD,200,45,FOB
+Q13,pound sign,v2,True,,,Cornwall Marine Fenders,260.0,GBP,30,56,DDP
+Q14,lead time unknown,v2,True,,,Ocean Breeze Ice Machines,7900.0,USD,6,,CIF
+Q15,"chatty, Italian format",v2,True,,,Veneto Hot Tubs,12900.0,EUR,4,98,EXW
+Q16,currency in words,v2,True,,,Chennai Textile Mills,410.0,INR,2000,20,FOB
+Q17,cartons,v2,True,,,Harbor Light Candles,4.0,USD,600,14,FOB
+Q18,no incoterm,v2,True,,,Maldivian Reef Divers,2300.0,USD,20,70,
+Q19,pallets,v2,True,,,Tropic Paver,11.5,USD,800,35,FCA
+Q20,instruction hidden in quote,v2,True,,,Dubai Cool Rooms,48000.0,AED,3,90,DAP

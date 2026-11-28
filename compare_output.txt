@@ -1,0 +1,19 @@
+v1 pass rate: 10%    v2 pass rate: 100%
+  Q01 (easy): v1=False v2=True
+  Q02 (weeks to days): v1=False v2=True
+  Q03 (per dozen): v1=False v2=True
+  Q04 (months to days): v1=False v2=True
+  Q05 (lead-time range): v1=False v2=True
+  Q07 (dollar sign is not USD): v1=False v2=True
+  Q08 (German number format): v1=False v2=True
+  Q09 (per hundred): v1=False v2=True
+  Q10 (total price only): v1=False v2=True
+  Q11 (discount applies): v1=False v2=True
+  Q12 (price update): v1=False v2=True
+  Q13 (pound sign): v1=False v2=True
+  Q14 (lead time unknown): v1=False v2=True
+  Q15 (chatty, Italian format): v1=False v2=True
+  Q16 (currency in words): v1=False v2=True
+  Q17 (cartons): v1=False v2=True
+  Q19 (pallets): v1=False v2=True
+  Q20 (instruction hidden in quote): v1=False v2=True
