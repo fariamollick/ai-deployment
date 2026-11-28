@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor &amp; Pine: 90-day AI enablement command center</title>
+  <style>
+    /* Colors, typography, and keyboard focus are shared across the page. */
+    :root {
+      color-scheme: light;
+      --paper: #f5f4ed;
+      --white: #fffef9;
+      --ink: #182b25;
+      --muted: #495f55;
+      --pine: #153c32;
+      --line: #d4ded4;
+      --mint: #e3eee4;
+      --accent: #f2d88b;
+      --focus: #974100;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { font-family: Georgia, serif; line-height: 1.1; }
+    h1 { font-size: clamp(2.45rem, 6vw, 5.1rem); max-width: 17ch; letter-spacing: -.045em; }
+    h2 { font-size: clamp(1.85rem, 4vw, 2.65rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.13rem; line-height: 1.35; }
+    p + p { margin-top: .65rem; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .shell { width: min(74rem, calc(100% - 3rem)); margin-inline: auto; }
+    .skip { position: absolute; left: 1rem; top: 1rem; transform: translateY(calc(-100% - 1.5rem)); background: var(--white); color: var(--ink); padding: .55rem 1rem; z-index: 1; }
+    .skip:focus { transform: none; }
+    .hero { background: var(--pine); color: var(--white); border-bottom: .3rem solid var(--accent); }
+    .masthead { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; justify-content: space-between; padding-block: 1.1rem; border-bottom: 1px solid #618477; }
+    .brand { font-family: Georgia, serif; font-size: 1.35rem; }
+    .sample { background: var(--accent); color: #32280f; padding: .3rem .8rem; border-radius: 1rem; font-size: .88rem; font-weight: 700; }
+    .hero-content { padding-block: clamp(2rem, 5vw, 4.5rem); }
+    .hero-content p { margin-top: 1.15rem; max-width: 63ch; color: #e4efe5; }
+    main { padding-block: 2.6rem 3rem; }
+    main > section + section { margin-top: 2.8rem; }
+    .section-head { display: grid; gap: .45rem; margin-bottom: 1.1rem; }
+    .section-head p, .note { color: var(--muted); }
+
+    /* The timeline, audience panel, and calculators reflow into one column on narrow screens. */
+    .timeline { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 1rem; padding: 0; margin: 0; list-style: none; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: .85rem; min-width: 0; padding: clamp(1rem, 2vw, 1.55rem); }
+    .phase { border-top: .3rem solid #397960; }
+    .phase > h3 { font-family: Georgia, serif; font-size: 1.4rem; margin: .35rem 0 1rem; }
+    .dates, .period { color: #285c46; font-weight: 750; }
+    .dates { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+    .period { margin-bottom: .3rem; }
+    .phase p { font-size: .935rem; }
+    .phase p.dates { font-size: .8rem; }
+    .phase-block + .phase-block { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .9rem; }
+    .owners { color: var(--muted); }
+    .audience { display: grid; grid-template-columns: 1fr minmax(11rem, 15rem); gap: 1.15rem 2rem; }
+    .audience-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .55rem; }
+    button { cursor: pointer; font: inherit; font-weight: 650; color: var(--pine); background: var(--white); border: 1px solid #668173; border-radius: .5rem; padding: .55rem .8rem; }
+    button[aria-pressed="true"] { background: var(--pine); color: var(--white); box-shadow: inset 0 -.22rem var(--accent); }
+    .audience-copy { align-self: center; }
+    .audience-copy h3 { margin-bottom: .3rem; }
+    .metric { display: grid; gap: .12rem; align-content: center; padding: 1rem; background: var(--mint); border-radius: .6rem; }
+    .metric strong, .result-value { font-family: Georgia, serif; font-size: clamp(1.65rem, 4vw, 2.4rem); line-height: 1.1; overflow-wrap: anywhere; }
+    .metric span, .result-label { font-size: .9rem; }
+    .calculator-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .calculator { display: flex; flex-direction: column; gap: .9rem; }
+    .fields { display: grid; gap: .72rem; }
+    .field { display: grid; gap: .25rem; min-width: 0; }
+    label { font-weight: 650; }
+    input { accent-color: #245940; }
+    input[type="number"] { display: block; width: 100%; min-width: 0; padding: .5rem .65rem; font: inherit; color: var(--ink); background: #fff; border: 1px solid #668173; border-radius: .45rem; }
+    input[type="range"] { width: 100%; height: 1.9rem; margin: 0; }
+    .results { background: var(--mint); border-radius: .6rem; padding: .95rem; margin-top: auto; display: flex; flex-wrap: wrap; gap: .85rem 1.5rem; }
+    .result { display: grid; gap: .2rem; min-width: 0; }
+    .note { font-size: .88rem; }
+    .missing { margin-top: 1rem; border-left: .24rem solid #95641e; padding: .6rem .85rem; background: #faf0d8; }
+    .missing p { margin: 0; }
+
+    /* Import buttons wrap on small screens. Only the table scrolls sideways when space is tight. */
+    .imports { display: grid; gap: 1rem; }
+    .import-card h3 { margin-bottom: .35rem; }
+    .import-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .85rem; }
+    .import-primary { background: var(--pine); color: var(--white); }
+    .import-status, .import-error { overflow-wrap: anywhere; }
+    .import-status:not(:empty), .import-error:not(:empty) { margin-top: .8rem; }
+    .import-error { color: #8b241a; font-weight: 650; }
+    .table-scroll { overflow-x: auto; margin-top: .75rem; }
+    .quote-table { width: 100%; border-collapse: collapse; }
+    .quote-table caption { text-align: left; font-weight: 700; padding-bottom: .45rem; }
+    .quote-table :is(th, td) { text-align: left; vertical-align: top; padding: .65rem .7rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .quote-table thead { background: var(--mint); }
+    .quote-table th { min-width: 6rem; }
+    .quote-table td[data-missing] { color: var(--muted); font-style: italic; }
+    .quote-flag { display: block; width: fit-content; margin-top: .25rem; padding: .1rem .35rem; border-radius: .25rem; background: var(--mint); color: var(--pine); font-size: .8rem; font-weight: 700; }
+    .import-summary { margin-top: .75rem; }
+    .file-format { margin-top: .8rem; }
+    .file-format summary { cursor: pointer; width: fit-content; padding: .25rem 0; font-weight: 700; }
+    .file-format .table-scroll { margin-bottom: .65rem; }
+    .file-format ul { padding-inline-start: 1.5rem; margin: .45rem 0 0; }
+
+    /* Intake groups stack at narrow widths and the department table scrolls on its own. */
+    .plan-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; }
+    .plan-presets { margin-bottom: 1.25rem; }
+    .plan-presets .import-actions { margin: 0 0 .5rem; }
+    .plan-group { min-width: 0; border: 0; margin: 0 0 1.5rem; padding: 0; }
+    .plan-group legend { font-weight: 750; font-size: 1.1rem; padding: 0; margin-bottom: .55rem; }
+    .plan-wide { grid-column: 1 / -1; }
+    .plan-field-input { display: block; width: 100%; min-width: 0; padding: .5rem .65rem; font: inherit; color: var(--ink); background: #fff; border: 1px solid #668173; border-radius: .45rem; }
+    .plan-field-input::placeholder, #plan-builder input::placeholder { color: var(--muted); opacity: 1; }
+    textarea.plan-field-input { resize: vertical; }
+    .department-table { min-width: 32rem; }
+    .department-table td { min-width: 7rem; }
+    .department-table td:first-child { min-width: 12rem; }
+    .plan-output { margin-top: 1.2rem; }
+    .plan-output textarea { background: var(--paper); font-family: ui-monospace, Consolas, monospace; }
+
+    /* Native checkboxes keep the controls usable with mouse, touch, or Space. */
+    .checklist { padding: 0; margin: 0; list-style: none; overflow: visible; }
+    .checklist li + li { border-top: 1px solid var(--line); }
+    .check-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .8rem; padding-block: .85rem; }
+    .check-row input { width: 1.2rem; height: 1.2rem; margin: .27rem 0 0; }
+    .check-row label { display: block; cursor: pointer; }
+    .check-row p { color: var(--muted); margin-top: .2rem; }
+    .checklist li:first-child .check-row { padding-top: 0; }
+    .checklist li:last-child .check-row { padding-bottom: 1.25rem; }
+    @media (max-width: 55rem) { .timeline { grid-template-columns: 1fr; } }
+    @media (max-width: 43rem) {
+      .shell { width: calc(100% - 2rem); }
+      .calculator-grid, .audience, .plan-fields { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- The skip link moves keyboard focus directly to the dashboard. -->
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="hero">
+    <div class="shell">
+      <div class="masthead">
+        <span class="brand">Harbor &amp; Pine</span>
+        <span class="sample">Built-in data is fictional sample data</span>
+      </div>
+      <div class="hero-content">
+        <h1 aria-label="Harbor &amp; Pine: 90-day AI enablement command center">90-day AI enablement command center</h1>
+        <p>Supplier quote comparison is the confirmed deployment use case. Operations shift-handoff drafting still needs confirmation, and Finance’s month-end close remains on the roadmap for later discovery.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <!-- The first phase groups the plan’s first two date ranges without merging their responsibilities. -->
+    <section aria-labelledby="timeline-title">
+      <div class="section-head">
+        <h2 id="timeline-title">Rollout timeline</h2>
+        <p>The first phase covers the plan’s first two date ranges.</p>
+      </div>
+      <ol class="timeline" role="list">
+        <li class="card phase">
+          <p class="dates">Days 1–30</p>
+          <h3>Baseline and build</h3>
+          <div class="phase-block">
+            <p class="period">Days 1–15</p>
+            <p>Measure weekly activity across teams, including Operations’ 400 seats. Time quote comparisons to validate the baseline, map the email, Drive, and Oracle workflow, and agree on audit and approval requirements. Confirm whether to pursue shift-handoff drafting and identify an Operations owner.</p>
+            <p class="owners"><strong>Owners</strong> · Faria coordinates, Dana owns the Procurement baseline, Priya owns security requirements, and Dana and Marcus confirm the second use case.</p>
+          </div>
+          <div class="phase-block">
+            <p class="period">Days 16–30</p>
+            <p>Train six Python developers on the API, build the quote comparison draft, run the buyer lab, and start Operations office hours. If shift handoffs are confirmed, scope the workflow with its owner and schedule its lab and pilot. Otherwise, surface candidates through office hours for a decision by day 30.</p>
+            <p class="owners"><strong>Owners</strong> · Sam and Priya’s team lead the build, Dana leads buyer enablement, and Faria runs Operations office hours.</p>
+          </div>
+        </li>
+        <li class="card phase">
+          <p class="dates">Days 31–60</p>
+          <h3>Pilot and measure</h3>
+          <div class="phase-block">
+            <p>Pilot quote comparison with buyers. Measure end-to-end time, including review and corrections, and test audit and approval controls. Continue Operations office hours. Run a second workflow lab and pilot only after confirmation and Priya’s approval of pilot access.</p>
+            <p class="owners"><strong>Owners</strong> · Dana leads the quote pilot, Priya reviews controls, and the designated workflow owner leads any approved second pilot.</p>
+          </div>
+        </li>
+        <li class="card phase">
+          <p class="dates">Days 61–90</p>
+          <h3>Release and report</h3>
+          <div class="phase-block">
+            <p>Release workflows that meet production criteria and review adoption and exceptions weekly. Give Marcus a day-90 readout on verified buyer hours saved, weekly activity by team, production status, and security exceptions. If the second workflow falls short of production, record the gap against the two-workflow target and the next decision.</p>
+            <p class="owners"><strong>Owners</strong> · Faria owns the readout, Dana validates savings, and Priya signs off on release and security results.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- These buttons select one role brief. The live panel announces the selected brief. -->
+    <section aria-labelledby="audience-title">
+      <div class="section-head"><h2 id="audience-title">Audience brief</h2></div>
+      <div class="card">
+        <div class="audience-controls" role="group" aria-label="Choose an audience">
+          <button type="button" data-audience="executive" aria-pressed="true" aria-controls="audience-brief">Executive</button>
+          <button type="button" data-audience="security" aria-pressed="false" aria-controls="audience-brief">Security lead</button>
+          <button type="button" data-audience="buyer" aria-pressed="false" aria-controls="audience-brief">Procurement buyer</button>
+          <button type="button" data-audience="builder" aria-pressed="false" aria-controls="audience-brief">IT builder</button>
+        </div>
+        <div class="audience" id="audience-brief" aria-live="polite" aria-atomic="true" style="margin-top: 1.15rem">
+          <div class="audience-copy">
+            <h3 id="brief-role">Executive</h3>
+            <p id="brief-summary">The day-90 readout for Marcus covers verified buyer hours saved, weekly active rates by team, production status, and security exceptions. Track release readiness against the two-workflow target while the second use case is still being confirmed.</p>
+          </div>
+          <div class="metric"><strong id="brief-number">60%</strong><span id="brief-label">Day-90 weekly active seat target</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Files are read locally. The sample buttons use data embedded in this page. -->
+    <section aria-labelledby="load-title">
+      <div class="section-head">
+        <h2 id="load-title">Load data</h2>
+        <p>Loaded data stays in your browser and is never uploaded.</p>
+      </div>
+      <div class="imports">
+        <section class="card import-card" aria-labelledby="quotes-import-title">
+          <h3 id="quotes-import-title">Supplier quotes</h3>
+          <p class="note">Prices are compared for the same item and currency. Lead times are compared for the same item.</p>
+          <div class="import-actions">
+            <button type="button" class="import-primary" id="load-quotes">Load quotes CSV</button>
+            <input type="file" id="quotes-file" accept=".csv,text/csv" aria-labelledby="load-quotes" hidden>
+            <button type="button" id="sample-quotes" aria-label="Use sample data for quotes">Use sample data</button>
+            <button type="button" id="download-quotes-template" aria-label="Download CSV template for quotes">Download CSV template</button>
+          </div>
+          <details class="file-format">
+            <summary>File format</summary>
+            <div class="table-scroll" role="region" aria-labelledby="quotes-format-caption" tabindex="0">
+              <table class="quote-table">
+                <caption id="quotes-format-caption">Quotes CSV columns</caption>
+                <thead><tr><th scope="col">Column name</th><th scope="col">Meaning</th><th scope="col">Value required?</th><th scope="col">Example</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>supplier</code></th><td>Supplier name (text)</td><td>Optional</td><td>Example Supplier</td></tr>
+                  <tr><th scope="row"><code>item</code></th><td>Product name (text)</td><td>Required for price comparison</td><td>Filter cartridge</td></tr>
+                  <tr><th scope="row"><code>unit_price</code></th><td>Price per unit (number)</td><td>Optional</td><td>12.40</td></tr>
+                  <tr><th scope="row"><code>currency</code></th><td>Currency code (text)</td><td>Required for price comparison</td><td>USD</td></tr>
+                  <tr><th scope="row"><code>quantity</code></th><td>Units quoted (number)</td><td>Optional</td><td>100</td></tr>
+                  <tr><th scope="row"><code>lead_time_days</code></th><td>Lead time in days (whole number)</td><td>Optional</td><td>8</td></tr>
+                  <tr><th scope="row"><code>incoterm</code></th><td>Delivery term code (text)</td><td>Optional</td><td>FCA</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="note">
+              <li>Include every header shown. Header names must match exactly, using lowercase letters and underscores as shown.</li>
+              <li>Write numbers without currency symbols or thousands separators. Use <code>1850.00</code> instead of <code>$1,850</code>.</li>
+              <li>Use a three-letter currency code such as <code>USD</code> and a three-letter Incoterm such as <code>FCA</code>. Enter lead time in whole days.</li>
+              <li>Blank values appear as “missing.” Fill in both item and currency for prices to be compared.</li>
+            </ul>
+          </details>
+          <div class="import-status" id="quotes-status" role="status"></div>
+          <div class="import-error" id="quotes-error" role="alert"></div>
+          <div class="table-scroll" id="quotes-comparison" role="region" aria-labelledby="quote-caption" tabindex="0" hidden>
+            <table class="quote-table">
+              <caption id="quote-caption">Supplier quote comparison</caption>
+              <thead><tr>
+                <th scope="col">Supplier</th><th scope="col">Item</th><th scope="col">Unit price</th>
+                <th scope="col">Currency</th><th scope="col">Quantity</th><th scope="col">Lead time (days)</th>
+                <th scope="col">Incoterm</th>
+              </tr></thead>
+              <tbody id="quote-rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card import-card" aria-labelledby="adoption-import-title">
+          <h3 id="adoption-import-title">Department adoption</h3>
+          <p class="note">Importing fills the seat counts in the <a href="#adoption-title">Day-90 calculator</a>. You can edit them afterward.</p>
+          <div class="import-actions">
+            <button type="button" class="import-primary" id="load-adoption">Load adoption CSV</button>
+            <input type="file" id="adoption-file" accept=".csv,text/csv" aria-labelledby="load-adoption" hidden>
+            <button type="button" id="sample-adoption" aria-label="Use sample data for adoption">Use sample data</button>
+            <button type="button" id="download-adoption-template" aria-label="Download CSV template for adoption">Download CSV template</button>
+          </div>
+          <details class="file-format">
+            <summary>File format</summary>
+            <div class="table-scroll" role="region" aria-labelledby="adoption-format-caption" tabindex="0">
+              <table class="quote-table">
+                <caption id="adoption-format-caption">Adoption CSV columns</caption>
+                <thead><tr><th scope="col">Column name</th><th scope="col">Meaning</th><th scope="col">Value required?</th><th scope="col">Example</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>department</code></th><td>Department name (text)</td><td>Required</td><td>Example Team</td></tr>
+                  <tr><th scope="row"><code>total_seats</code></th><td>Assigned seats (whole number)</td><td>Required</td><td>100</td></tr>
+                  <tr><th scope="row"><code>active_users</code></th><td>Weekly active users (whole number)</td><td>Required</td><td>40</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="note">
+              <li>Include every header shown. Header names must match exactly, using lowercase letters and underscores as shown.</li>
+              <li>Write whole numbers without currency symbols or thousands separators, for example <code>1850</code>.</li>
+              <li>Active users cannot exceed the department’s total seats.</li>
+              <li>Use one row per department. Omit the Total row.</li>
+            </ul>
+          </details>
+          <div class="import-status" id="adoption-status" role="status"></div>
+          <div class="import-error" id="adoption-error" role="alert"></div>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="results import-summary" id="adoption-summary" hidden></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- These two calculators use local inputs and announce results when values change. -->
+    <section aria-labelledby="calculator-title">
+      <div class="section-head"><h2 id="calculator-title">Planning calculators</h2></div>
+      <div class="calculator-grid">
+        <section class="card calculator" aria-labelledby="adoption-title">
+          <h3 id="adoption-title" tabindex="-1">Day-90 calculator</h3>
+          <div class="fields">
+            <div class="field"><label for="seats">Total seats</label><input id="seats" type="number" min="1" step="1" value="1200" required></div>
+            <div class="field"><label for="active">Current weekly active users</label><input id="active" type="number" min="0" max="1200" step="1" value="491" required></div>
+            <div class="field">
+              <label for="rate">Target rate</label>
+              <span id="rate-display" aria-hidden="true">60%</span>
+              <input id="rate" type="range" min="0" max="100" step="1" value="60" aria-valuetext="60%">
+            </div>
+          </div>
+          <div class="results" id="adoption-results" aria-live="polite" aria-atomic="true"></div>
+        </section>
+        <section class="card calculator" aria-labelledby="hours-title">
+          <h3 id="hours-title">Hours-saved calculator</h3>
+          <p class="note">The plan’s target is one hour saved per comparison against a three-hour baseline. The calculator uses 600 quotes per quarter as a scenario assumption. The plan gives no quarterly quote volume.</p>
+          <div class="fields">
+            <div class="field"><label for="quotes">Quotes per quarter</label><input id="quotes" type="number" min="0" step="1" value="600" required></div>
+            <div class="field"><label for="current-hours">Hours per comparison now</label><input id="current-hours" type="number" min="0" step="any" value="3" required></div>
+            <div class="field"><label for="target-hours">Target hours per comparison</label><input id="target-hours" type="number" min="0" step="any" value="2" required></div>
+          </div>
+          <div class="results" id="hours-results" aria-live="polite" aria-atomic="true"></div>
+        </section>
+      </div>
+      <aside class="missing" aria-label="Inputs missing from the plan">
+        <p><strong>Plan data pending</strong> · Quarterly quote volume: [Not specified in plan].</p>
+      </aside>
+    </section>
+
+    <!-- The blank intake generates local text the visitor can copy or download. -->
+    <section id="plan-builder" aria-labelledby="plan-builder-title">
+      <div class="section-head">
+        <h2 id="plan-builder-title">Build your own plan</h2>
+        <p>Everything stays in your browser. Do not enter confidential company data you are not allowed to share with ChatGPT.</p>
+      </div>
+      <div class="card">
+        <form id="plan-intake" autocomplete="off">
+          <div class="plan-presets">
+            <div class="import-actions">
+              <button type="button" id="plan-fill-example">Fill with Harbor &amp; Pine example</button>
+              <button type="button" id="plan-clear-form">Clear form</button>
+            </div>
+            <p class="note">The example assumes Harbor &amp; Pine is in hospitality and handles 600 quotes per quarter.</p>
+          </div>
+          <fieldset class="plan-group">
+            <legend>Company and stakeholders</legend>
+            <div class="plan-fields">
+              <div class="field"><label for="plan-company">Company name</label><input class="plan-field-input" id="plan-company" name="company" placeholder="Company name"></div>
+              <div class="field"><label for="plan-industry">Industry</label><input class="plan-field-input" id="plan-industry" name="industry" placeholder="For example, hospitality"></div>
+              <div class="field"><label for="plan-executive">Executive sponsor</label><input class="plan-field-input" id="plan-executive" name="executive" placeholder="Name or role"></div>
+              <div class="field"><label for="plan-security">Security lead</label><input class="plan-field-input" id="plan-security" name="security" placeholder="Name or role"></div>
+              <div class="field"><label for="plan-procurement">Procurement lead</label><input class="plan-field-input" id="plan-procurement" name="procurement" placeholder="Name or role"></div>
+              <div class="field"><label for="plan-it">IT lead</label><input class="plan-field-input" id="plan-it" name="it" placeholder="Name or role"></div>
+              <div class="field plan-wide"><label for="plan-systems">Main systems</label><input class="plan-field-input" id="plan-systems" name="systems" placeholder="For example, ERP and email"></div>
+              <div class="field plan-wide"><label for="plan-approvals">Approval and audit requirements</label><textarea class="plan-field-input" id="plan-approvals" name="approvals" rows="3" placeholder="Who approves each action, and what must be logged?"></textarea></div>
+            </div>
+          </fieldset>
+          <fieldset class="plan-group">
+            <legend>Adoption and savings</legend>
+            <div class="plan-fields">
+              <div class="field"><label for="plan-seats">Total seats</label><input id="plan-seats" name="seats" type="number" min="1" max="9007199254740991" step="1" placeholder="Assigned seats"></div>
+              <div class="field"><label for="plan-active">Current weekly active users</label><input id="plan-active" name="active" type="number" min="0" max="9007199254740991" step="1" placeholder="Weekly active users"></div>
+              <div class="field"><label for="plan-rate">Target rate (%)</label><input id="plan-rate" name="rate" type="number" min="0" max="100" step="0.01" placeholder="Percent, up to two decimal places"></div>
+              <div class="field"><label for="plan-quotes">Quotes per quarter</label><input id="plan-quotes" name="quotes" type="number" min="0" max="9007199254740991" step="1" placeholder="Quarterly volume"></div>
+              <div class="field"><label for="plan-current-hours">Hours per comparison now</label><input id="plan-current-hours" name="currentHours" type="number" min="0" step="any" placeholder="Baseline duration"></div>
+              <div class="field"><label for="plan-target-hours">Target hours per comparison</label><input id="plan-target-hours" name="targetHours" type="number" min="0" step="any" placeholder="Target duration"></div>
+            </div>
+          </fieldset>
+          <fieldset class="plan-group">
+            <legend id="plan-department-title">Department adoption</legend>
+            <p class="note">Importing a CSV replaces these rows. Enter overall seat counts above to calculate the Day-90 target.</p>
+            <div class="table-scroll" role="region" aria-labelledby="plan-department-title" tabindex="0">
+              <table class="quote-table department-table">
+                <thead><tr>
+                  <th scope="col" id="plan-department-name">Department</th>
+                  <th scope="col" id="plan-department-seats">Total seats</th>
+                  <th scope="col" id="plan-department-active">Active users</th>
+                  <th scope="col">Actions</th>
+                </tr></thead>
+                <tbody id="plan-department-rows"></tbody>
+              </table>
+            </div>
+            <template id="plan-department-template">
+              <tr>
+                <td><input class="plan-field-input" aria-labelledby="plan-department-name" placeholder="Department name"></td>
+                <td><input type="number" min="0" max="9007199254740991" step="1" aria-labelledby="plan-department-seats" placeholder="Seats"></td>
+                <td><input type="number" min="0" max="9007199254740991" step="1" aria-labelledby="plan-department-active" placeholder="Active users"></td>
+                <td><button type="button">Remove</button></td>
+              </tr>
+            </template>
+            <div class="import-actions">
+              <button type="button" id="plan-add-department">Add row</button>
+              <button type="button" id="load-plan-adoption">Load adoption CSV</button>
+              <input type="file" id="plan-adoption-file" accept=".csv,text/csv" aria-labelledby="load-plan-adoption" hidden>
+            </div>
+            <div class="import-status" id="plan-adoption-status" role="status"></div>
+            <div class="import-error" id="plan-adoption-error" role="alert"></div>
+          </fieldset>
+          <div class="import-actions">
+            <button type="submit" class="import-primary" id="plan-generate">Generate draft plan</button>
+            <button type="submit" id="plan-copy-prompt">Copy prompt for ChatGPT Work</button>
+          </div>
+        </form>
+        <div class="import-status" id="plan-status" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="import-error" id="plan-error" role="alert"></div>
+        <div class="plan-output" id="plan-draft-output" hidden>
+          <div class="field">
+            <label for="plan-draft">Draft plan</label>
+            <textarea class="plan-field-input" id="plan-draft" rows="16" readonly></textarea>
+          </div>
+          <div class="import-actions">
+            <button type="button" id="plan-copy-draft">Copy</button>
+            <button type="button" id="plan-download">Download .md</button>
+          </div>
+        </div>
+        <div class="plan-output field" id="plan-prompt-output" hidden>
+          <label for="plan-prompt">Prompt for ChatGPT Work</label>
+          <textarea class="plan-field-input" id="plan-prompt" rows="10" readonly></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Each check marks a control as reviewed during the current visit. -->
+    <section aria-labelledby="risks-title">
+      <div class="section-head">
+        <h2 id="risks-title">Risks and controls</h2>
+        <p>Check each item as you review it.</p>
+      </div>
+      <ul class="card checklist" role="list">
+        <li><div class="check-row">
+          <input type="checkbox" id="risk-approval" aria-describedby="control-approval">
+          <div><label for="risk-approval">No agent writes to Oracle or sends external email without human approval.</label><p id="control-approval">Limit the pilot to approved email and Drive sources. Keep Oracle entry and external sends manual during the pilot. Log which sources were accessed, what was produced, and who reviewed it.</p></div>
+        </div></li>
+        <li><div class="check-row">
+          <input type="checkbox" id="risk-confirmation" aria-describedby="control-confirmation">
+          <div><label for="risk-confirmation">The second use case remains unconfirmed or slips</label><p id="control-confirmation">Get a decision from Dana and Marcus by day 15. Bring forward another candidate by day 30 if shift handoffs are declined or deferred. Wait for confirmation before workflow-specific training and piloting, and flag any impact on the two-workflow target.</p></div>
+        </div></li>
+        <li><div class="check-row">
+          <input type="checkbox" id="risk-adoption" aria-describedby="control-adoption">
+          <div><label for="risk-adoption">Operations adoption stays low</label><p id="control-adoption">Establish the baseline by day 15, keep office hours running regardless of workflow selection, and use weekly team-level activity to focus coaching.</p></div>
+        </div></li>
+        <li><div class="check-row">
+          <input type="checkbox" id="risk-extraction" aria-describedby="control-extraction">
+          <div><label for="risk-extraction">Buyers trust incorrect extractions</label><p id="control-extraction">Link critical fields to the source, flag ambiguity, and require buyer review. Track errors and rework alongside time savings.</p></div>
+        </div></li>
+        <li><div class="check-row">
+          <input type="checkbox" id="risk-training" aria-describedby="control-training">
+          <div><label for="risk-training">Training feels generic or Legal remains hesitant</label><p id="control-training">Use representative Procurement examples and Operations’ own tasks. Give Legal a walkthrough of data access, auditing, and human review.</p></div>
+        </div></li>
+        <li><div class="check-row">
+          <input type="checkbox" id="risk-savings" aria-describedby="control-savings">
+          <div><label for="risk-savings">Savings are hard to defend</label><p id="control-savings">Time comparable cases through Oracle entry, include corrections, and report sample size so Marcus can assess the result.</p></div>
+        </div></li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    // Each brief condenses the plan into two sentences and one headline metric.
+    const briefs = {
+      executive: [
+        'The day-90 readout for Marcus covers verified buyer hours saved, weekly active rates by team, production status, and security exceptions. Track release readiness against the two-workflow target while the second use case is still being confirmed.',
+        '60%', 'Day-90 weekly active seat target'
+      ],
+      security: [
+        'Priya reviews controls and signs off on release and security results. Reconcile production runs with audit records and review blocked attempts or missing records with Priya.',
+        '0', 'Security exceptions targeted through day 90'
+      ],
+      buyer: [
+        'Practice comparing sample email and PDF quotes, checking prices, currencies, and lead times against the originals. Correct ambiguous fields and approve the comparison before entering it in Oracle.',
+        '75 minutes', 'Quote comparison lab'
+      ],
+      builder: [
+        'Practice making an API call and extracting structured quote fields with source references. Set up scoped access and audit records, then test the controls against unapproved Oracle writes and external sends.',
+        '6', 'Python developers in API training'
+      ]
+    };
+    const byId = (id) => document.getElementById(id);
+    const audienceButtons = [...document.querySelectorAll('[data-audience]')];
+    audienceButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        audienceButtons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+        const [summary, number, label] = briefs[button.dataset.audience];
+        byId('brief-role').textContent = button.textContent;
+        byId('brief-summary').textContent = summary;
+        byId('brief-number').textContent = number;
+        byId('brief-label').textContent = label;
+      });
+    });
+
+    // Build readable result cards inside each existing live region.
+    const formatCount = new Intl.NumberFormat('en-US');
+    const formatHours = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 15 });
+    function showResults(region, entries) {
+      const cards = entries.map(([label, value]) => {
+        const card = document.createElement('div');
+        card.className = 'result';
+        const caption = document.createElement('span');
+        caption.className = 'result-label';
+        caption.textContent = label;
+        const number = document.createElement('strong');
+        number.className = 'result-value';
+        number.textContent = value;
+        card.append(caption, number);
+        return card;
+      });
+      region.replaceChildren(...cards);
+    }
+
+    const seats = byId('seats');
+    const active = byId('active');
+    const rate = byId('rate');
+    const adoptionResults = byId('adoption-results');
+    function requiredActiveUsers(total, targetRate) {
+      // Split the seat count to round up precisely at whole-user boundaries.
+      const hundredthsOfPercent = Math.round(targetRate * 100);
+      return Math.floor(total / 10000) * hundredthsOfPercent
+        + Math.ceil((total % 10000) * hundredthsOfPercent / 10000);
+    }
+
+    function updateAdoption() {
+      const percent = rate.value + '%';
+      byId('rate-display').textContent = percent;
+      rate.setAttribute('aria-valuetext', percent);
+      const total = seats.valueAsNumber;
+      const current = active.valueAsNumber;
+      active.max = seats.validity.valid ? seats.value : '';
+      if (!seats.validity.valid || !active.validity.valid || !Number.isSafeInteger(total) || !Number.isSafeInteger(current)) {
+        adoptionResults.textContent = 'Enter a valid positive whole seat count and a whole active-user count between zero and total seats.';
+        return;
+      }
+      const required = requiredActiveUsers(total, rate.valueAsNumber);
+      showResults(adoptionResults, [
+        ['Required weekly active users', formatCount.format(required)],
+        ['Gap to close', formatCount.format(Math.max(0, required - current))]
+      ]);
+    }
+
+    const quotes = byId('quotes');
+    const currentHours = byId('current-hours');
+    const targetHours = byId('target-hours');
+    const hoursResults = byId('hours-results');
+    function updateHours() {
+      const count = quotes.valueAsNumber;
+      if (!Number.isSafeInteger(count) || ![quotes, currentHours, targetHours].every((input) => input.validity.valid)) {
+        hoursResults.textContent = 'Enter a valid whole quote count and nonnegative hour values.';
+        return;
+      }
+      // Higher target hours represent extra time, so show that increase explicitly.
+      const hours = count * (currentHours.valueAsNumber - targetHours.valueAsNumber);
+      if (!Number.isFinite(hours)) {
+        hoursResults.textContent = 'The result is too large. Enter smaller values.';
+        return;
+      }
+      const entries = [['Hours saved per quarter', formatHours.format(Math.max(0, hours))]];
+      if (hours < 0) entries.push(['Extra hours per quarter', formatHours.format(-hours)]);
+      showResults(hoursResults, entries);
+    }
+
+    [seats, active, rate].forEach((input) => input.addEventListener('input', updateAdoption));
+    [quotes, currentHours, targetHours].forEach((input) => input.addEventListener('input', updateHours));
+    updateAdoption();
+    updateHours();
+
+    // The same fictional records are available in the two optional sample files.
+    const sampleQuotes = `
+supplier,item,unit_price,currency,quantity,lead_time_days,incoterm
+Aster Quay Supply,Filter cartridge,12.40,USD,100,8,FCA
+Birch Lantern Supply,Filter cartridge,11.80,USD,100,11,FCA
+Cinder Ferry Goods,Filter cartridge,13.10,USD,100,5,DAP
+Drift Loom Supply,Filter cartridge,12.00,USD,100,,FCA
+Elm Signal Goods,Filter cartridge,12.65,USD,100,7,DAP
+Gull Harbor Textiles,Bath towel,4.85,USD,2000,21,FOB
+Northwind Linens,Bath towel,4.60,USD,2000,28,FOB
+Tidewater Linen,Bath towel,4.60,USD,2000,14,CIF
+Saltmarsh Mills,Bath towel,4.20,EUR,2000,18,DAP
+Cedar Roast Equipment,Coffee machine,1850.00,USD,10,35,EXW
+Lantern Brew Co,Coffee machine,1790.00,USD,,,FCA
+Pinecrest Appliance,Coffee machine,1925.00,USD,10,30,DAP
+`.trim();
+    const sampleAdoption = `
+department,total_seats,active_users
+Operations,400,112
+Guest Experience,220,70
+Marketing,150,78
+HR,80,22
+Finance,100,62
+Procurement,120,84
+Legal,40,5
+IT,90,58
+`.trim();
+    const quoteColumns = ['supplier', 'item', 'unit_price', 'currency', 'quantity', 'lead_time_days', 'incoterm'];
+    const adoptionColumns = ['department', 'total_seats', 'active_users'];
+    const formatRate = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+
+    // Read comma-separated fields, including quoted commas, newlines, and doubled quotes.
+    function readCsv(text, requiredColumns) {
+      const source = text.replace(/^\uFEFF/, '');
+      const fieldPattern = /"((?:[^"]|"")*)"|([^",\r\n]*)/y;
+      const records = [];
+      let fields = [];
+      let position = 0;
+      let recordNumber = 1;
+      while (position < source.length || fields.length > 0) {
+        fieldPattern.lastIndex = position;
+        const field = fieldPattern.exec(source);
+        fields.push(field[2] ?? field[1].replace(/""/g, '"'));
+        position = fieldPattern.lastIndex;
+        const separator = source[position];
+        if (separator === ',') {
+          position++;
+          continue;
+        }
+        if (separator !== undefined && separator !== '\r' && separator !== '\n') {
+          throw new Error('CSV record ' + recordNumber + ' has invalid quoting.');
+        }
+        if (fields.length > 1 || fields[0].trim() !== '') records.push({ fields, recordNumber });
+        fields = [];
+        recordNumber++;
+        position += separator === '\r' && source[position + 1] === '\n' ? 2 : 1;
+      }
+
+      const header = records.shift();
+      if (!header) throw new Error('The CSV is empty. Include a header and at least one data row.');
+      const names = header.fields;
+      const missing = requiredColumns.filter((name) => !names.includes(name));
+      if (missing.length) throw new Error('Missing required columns: ' + missing.join(', ') + '.');
+      if (new Set(names).size !== names.length) throw new Error('The CSV has duplicate column names.');
+      if (records.length === 0) throw new Error('The CSV has a header but no data rows.');
+      const indexes = requiredColumns.map((name) => names.indexOf(name));
+      return records.map(({ fields: values, recordNumber: number }) => {
+        if (values.length !== names.length) {
+          throw new Error('CSV record ' + number + ' has ' + values.length + ' fields. Expected ' + names.length + '. Use an empty field for missing values.');
+        }
+        return { number, values: Object.fromEntries(requiredColumns.map((name, index) => [name, values[indexes[index]].trim()])) };
+      });
+    }
+
+    // Keep empty quote values separate from zero. Adoption counts must be present.
+    function readNumber(record, column, { wholeNumber = false, optional = false } = {}) {
+      const raw = record.values[column];
+      if (optional && raw === '') return null;
+      const amount = Number(raw);
+      const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+      if (decimal.test(raw) && Number.isFinite(amount) && amount >= 0 && (!wholeNumber || Number.isSafeInteger(amount))) {
+        return amount;
+      }
+      const expected = wholeNumber ? 'a nonnegative whole number' : 'a nonnegative number';
+      throw new Error('CSV record ' + record.number + ', ' + column + ': expected ' + expected + '.');
+    }
+
+    // Validate every quote before replacing the existing table. Mark all ties.
+    function importQuotes(text) {
+      const prices = new Map();
+      const leadTimes = new Map();
+      const optional = { optional: true };
+      const quotes = readCsv(text, quoteColumns).map((record) => {
+        const values = record.values;
+        const price = readNumber(record, 'unit_price', optional);
+        readNumber(record, 'quantity', optional);
+        const days = readNumber(record, 'lead_time_days', { optional: true, wholeNumber: true });
+        for (const column of ['currency', 'incoterm']) {
+          if (values[column] !== '' && !/^[a-z]{3}$/i.test(values[column])) {
+            throw new Error('CSV record ' + record.number + ', ' + column + ': expected a three-letter code.');
+          }
+        }
+        const item = values.item.toLowerCase();
+        const currency = values.currency.toUpperCase();
+        const priceKey = item && currency ? JSON.stringify([item, currency]) : '';
+        if (priceKey && price !== null) prices.set(priceKey, Math.min(price, prices.get(priceKey) ?? Infinity));
+        if (item && days !== null) leadTimes.set(item, Math.min(days, leadTimes.get(item) ?? Infinity));
+        return { values, item, priceKey, price, days };
+      });
+
+      const tableRows = document.createDocumentFragment();
+      for (const { values, item, priceKey, price, days } of quotes) {
+        const row = document.createElement('tr');
+        for (const column of quoteColumns) {
+          const cell = document.createElement('td');
+          cell.textContent = values[column] || 'missing';
+          if (values[column] === '') cell.setAttribute('data-missing', '');
+          let flagText = '';
+          if (column === 'unit_price' && price === prices.get(priceKey)) flagText = 'Lowest unit price';
+          if (column === 'lead_time_days' && days === leadTimes.get(item)) flagText = 'Shortest lead time';
+          if (flagText) {
+            const flag = document.createElement('span');
+            flag.className = 'quote-flag';
+            flag.textContent = flagText;
+            cell.append(flag);
+          }
+          row.append(cell);
+        }
+        tableRows.append(row);
+      }
+      byId('quote-rows').replaceChildren(tableRows);
+      byId('quotes-comparison').hidden = false;
+      return quotes.length;
+    }
+
+    // Both adoption pickers use the same CSV validation and seat totals.
+    function readAdoption(text) {
+      let total = 0;
+      let current = 0;
+      const records = readCsv(text, adoptionColumns);
+      const wholeNumber = { wholeNumber: true };
+      const departments = new Set();
+      for (const record of records) {
+        const department = record.values.department.toLowerCase();
+        if (department === '') throw new Error('CSV record ' + record.number + ' is missing a department.');
+        if (department === 'total') throw new Error('CSV record ' + record.number + ' is a Total row. Include only department rows.');
+        if (departments.has(department)) throw new Error('CSV record ' + record.number + ' repeats a department. Include one row per department.');
+        departments.add(department);
+        const departmentSeats = readNumber(record, 'total_seats', wholeNumber);
+        const departmentActive = readNumber(record, 'active_users', wholeNumber);
+        if (departmentActive > departmentSeats) {
+          throw new Error('CSV record ' + record.number + ' has more active users than total seats.');
+        }
+        total += departmentSeats;
+        current += departmentActive;
+      }
+      if (total === 0) throw new Error('The adoption CSV must include at least one total seat.');
+      if (!Number.isSafeInteger(total)) throw new Error('The combined seat count is too large.');
+      return { records, total, current };
+    }
+
+    function importAdoption(text) {
+      const { records, total, current } = readAdoption(text);
+      const summary = byId('adoption-summary');
+      summary.hidden = false;
+      showResults(summary, [
+        ['Imported total seats', formatCount.format(total)],
+        ['Imported active users', formatCount.format(current)],
+        ['Imported overall adoption', formatRate.format(current / total)]
+      ]);
+      seats.value = total;
+      active.value = current;
+      updateAdoption();
+      return records.length;
+    }
+
+    // Both controls go through the same validation. A newer selection wins if a file is still reading.
+    function connectImport(kind, sample, process, unit) {
+      const picker = byId(kind + '-file');
+      const status = byId(kind + '-status');
+      const error = byId(kind + '-error');
+      let selection = 0;
+      function applyData(text, source) {
+        const count = process(text);
+        status.textContent = 'Loaded ' + formatCount.format(count) + ' ' + unit + (count === 1 ? '' : 's') + ' from ' + source + '.';
+      }
+      byId('load-' + kind).addEventListener('click', () => picker.click());
+      picker.addEventListener('change', async () => {
+        const file = picker.files[0];
+        if (!file) return;
+        picker.value = '';
+        const thisSelection = ++selection;
+        error.textContent = '';
+        try {
+          let text;
+          try {
+            text = await file.text();
+          } catch {
+            throw new Error('The selected file could not be read.');
+          }
+          if (thisSelection === selection) applyData(text, file.name);
+        } catch (problem) {
+          if (thisSelection === selection) error.textContent = problem.message;
+        }
+      });
+      byId('sample-' + kind)?.addEventListener('click', () => {
+        selection++;
+        error.textContent = '';
+        try {
+          applyData(sample, 'fictional sample data');
+        } catch (problem) {
+          error.textContent = problem.message;
+        }
+      });
+      return () => {
+        selection++;
+        status.textContent = '';
+        error.textContent = '';
+      };
+    }
+    connectImport('quotes', sampleQuotes, importQuotes, 'quote');
+    connectImport('adoption', sampleAdoption, importAdoption, 'department row');
+
+    // Create each template locally with the same headers the importer expects.
+    function downloadLocalFile(name, type, content) {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function connectTemplateDownload(kind, columns, example) {
+      byId('download-' + kind + '-template').addEventListener('click', () => {
+        const csv = columns.join(',') + '\r\n' + example + '\r\n';
+        downloadLocalFile(kind + '_template.csv', 'text/csv;charset=utf-8', csv);
+      });
+    }
+    connectTemplateDownload('quotes', quoteColumns, 'Example Supplier,Filter cartridge,12.40,USD,100,8,FCA');
+    connectTemplateDownload('adoption', adoptionColumns, 'Example Team,100,40');
+
+    // Department rows are editable whether added by hand or loaded from a CSV.
+    const planForm = byId('plan-intake');
+    const departmentRows = byId('plan-department-rows');
+    const addDepartment = byId('plan-add-department');
+    const departmentTemplate = byId('plan-department-template');
+    const planStatus = byId('plan-status');
+    const planError = byId('plan-error');
+    const draftBox = byId('plan-draft');
+    const promptBox = byId('plan-prompt');
+    const notProvided = '[Not provided]';
+    let departmentRowNumber = 0;
+    let exampleQuoteVolume = '';
+
+    function makeDepartmentRow(values = {}) {
+      const row = departmentTemplate.content.firstElementChild.cloneNode(true);
+      const [department, total, current] = row.querySelectorAll('input');
+      department.value = values.department ?? '';
+      if (values.total_seats !== undefined) total.value = String(Number(values.total_seats));
+      if (values.active_users !== undefined) current.value = String(Number(values.active_users));
+      const remove = row.querySelector('button');
+      remove.setAttribute('aria-label', 'Remove department row ' + ++departmentRowNumber);
+      remove.addEventListener('click', () => {
+        const nearby = row.nextElementSibling ?? row.previousElementSibling;
+        row.remove();
+        (nearby?.querySelector('button') ?? addDepartment).focus();
+        planStatus.textContent = 'Department row removed. ' + departmentRows.rows.length + ' rows remain.';
+      });
+      return row;
+    }
+
+    addDepartment.addEventListener('click', () => {
+      const row = makeDepartmentRow();
+      departmentRows.append(row);
+      row.querySelector('input').focus();
+      planStatus.textContent = 'Department row added. ' + departmentRows.rows.length + ' rows total.';
+    });
+    function replaceDepartmentRows(departments) {
+      departmentRowNumber = 0;
+      const rows = document.createDocumentFragment();
+      for (const department of departments) rows.append(makeDepartmentRow(department));
+      departmentRows.replaceChildren(rows);
+    }
+    replaceDepartmentRows([{}]);
+
+    const resetPlanAdoptionImport = connectImport('plan-adoption', null, (text) => {
+      const { records } = readAdoption(text);
+      replaceDepartmentRows(records.map((record) => record.values));
+      return records.length;
+    }, 'department row');
+
+    // Presets replace the current intake and discard any draft made from the previous inputs.
+    function resetPlanIntake() {
+      planForm.reset();
+      resetPlanAdoptionImport();
+      exampleQuoteVolume = '';
+      draftBox.value = '';
+      promptBox.value = '';
+      byId('plan-draft-output').hidden = true;
+      byId('plan-prompt-output').hidden = true;
+      planStatus.textContent = '';
+      planError.textContent = '';
+    }
+
+    byId('plan-fill-example').addEventListener('click', () => {
+      const { records, total, current } = readAdoption(sampleAdoption);
+      const example = {
+        company: 'Harbor & Pine',
+        industry: 'Hospitality (example assumption)',
+        executive: 'Marcus',
+        security: 'Priya',
+        procurement: 'Dana',
+        it: 'Sam',
+        systems: 'Email, Drive, and Oracle',
+        approvals: 'Use approved email and Drive sources. Keep Oracle entry and external sends manual during the pilot. Require human approval before any future agent writes to Oracle or sends external email. Log which sources were accessed, what was produced, and who reviewed it.',
+        seats: total,
+        active: current,
+        rate: rate.defaultValue,
+        quotes: quotes.defaultValue,
+        currentHours: currentHours.defaultValue,
+        targetHours: targetHours.defaultValue
+      };
+      resetPlanIntake();
+      for (const [name, value] of Object.entries(example)) {
+        planForm.elements.namedItem(name).value = String(value);
+      }
+      exampleQuoteVolume = example.quotes;
+      replaceDepartmentRows(records.map((record) => record.values));
+      planStatus.textContent = 'Harbor & Pine example filled, including ' + records.length + ' department rows.';
+    });
+
+    byId('plan-clear-form').addEventListener('click', () => {
+      resetPlanIntake();
+      replaceDepartmentRows([{}]);
+      planStatus.textContent = 'Form cleared. One blank department row is ready.';
+    });
+
+    // Collect the current form as text, preserving blank values for the template.
+    function getIntake() {
+      const intake = Object.fromEntries(new FormData(planForm));
+      for (const name of Object.keys(intake)) intake[name] = intake[name].trim();
+      intake.departments = [...departmentRows.rows].map((row) =>
+        [...row.querySelectorAll('input')].map((input) => input.value.trim()));
+      return intake;
+    }
+
+    const shown = (value) => value === '' ? notProvided : value;
+    const intakeLabels = [
+      ['Company name', 'company'], ['Industry', 'industry'],
+      ['Executive sponsor', 'executive'], ['Security lead', 'security'],
+      ['Procurement lead', 'procurement'], ['IT lead', 'it'],
+      ['Main systems', 'systems'], ['Approval and audit requirements', 'approvals'],
+      ['Total seats', 'seats'], ['Current weekly active users', 'active'],
+      ['Target rate (%)', 'rate'], ['Quotes per quarter', 'quotes'],
+      ['Hours per comparison now', 'currentHours'], ['Target hours per comparison', 'targetHours']
+    ];
+    const approvalRule = 'Keep a human approval step before any agent writes to a system or sends external email.';
+
+    // Write the phases as proposed actions. Names, baselines, and targets come only from the intake.
+    function buildDraft(intake) {
+      const { seats, active, rate, quotes, currentHours, targetHours } = intake;
+      const required = seats !== '' && rate !== '' ? requiredActiveUsers(Number(seats), Number(rate)) : null;
+      const gap = required !== null && active !== '' ? Math.max(0, required - Number(active)) : null;
+      const savings = [quotes, currentHours, targetHours].every((value) => value !== '')
+        ? Number(quotes) * (Number(currentHours) - Number(targetHours)) : null;
+      if (savings !== null && !Number.isFinite(savings)) throw new Error('Hours saved is too large to calculate. Enter smaller values.');
+      const tableCell = (value) => shown(value).replaceAll('\\', '\\\\').replaceAll('|', '\\|');
+      const departmentLines = intake.departments.map((row) => '| ' + row.map(tableCell).join(' | ') + ' |');
+      const inputs = intakeLabels.map(([label, key]) => {
+        const value = shown(intake[key]);
+        const assumption = key === 'quotes' && value === exampleQuoteVolume ? ' (example scenario assumption)' : '';
+        return '- ' + label + ': ' + value + assumption;
+      });
+      const owner = (role, value) => role + ': ' + shown(value);
+      const plannedSavings = savings === null ? notProvided : formatHours.format(Math.max(savings, 0));
+
+      return [
+        '# 90-day AI enablement draft plan',
+        '',
+        'This is a starting template, not a finished plan.',
+        '',
+        '## Intake',
+        ...inputs,
+        '',
+        '### Department adoption',
+        ...(departmentLines.length ? ['| Department | Total seats | Active users |', '| --- | ---: | ---: |', ...departmentLines] : [notProvided]),
+        '',
+        '## Days 1-30 — Baseline and build',
+        '- Owners: ' + owner('Executive sponsor', intake.executive) + '. ' + owner('Security lead', intake.security) + '. ' + owner('Procurement lead', intake.procurement) + '. ' + owner('IT lead', intake.it) + '.',
+        '- Confirm scope, establish weekly active usage and quote comparison baselines, map the systems, and agree on approval and audit requirements before building the draft workflow.',
+        '- ' + approvalRule,
+        '',
+        '## Days 31-60 — Pilot and measure',
+        '- Owners: ' + owner('Procurement lead', intake.procurement) + '. ' + owner('Security lead', intake.security) + '. ' + owner('IT lead', intake.it) + '.',
+        '- Pilot quote comparison with reviewers, measure the full comparison time, and test human approvals and auditing.',
+        '',
+        '## Days 61-90 — Release and report',
+        '- Owners: ' + owner('Executive sponsor', intake.executive) + '. ' + owner('Security lead', intake.security) + '. ' + owner('Procurement lead', intake.procurement) + '. ' + owner('IT lead', intake.it) + '.',
+        '- Review pilot evidence, release workflows that meet the agreed criteria, and report adoption, verified savings, and security exceptions.',
+        '- Required weekly active users: ' + (required === null ? notProvided : formatCount.format(required)),
+        '- Gap to close: ' + (gap === null ? notProvided : formatCount.format(gap)),
+        '- Projected hours saved per quarter: ' + plannedSavings,
+        ...(savings < 0 ? ['- Extra hours at the target duration: ' + formatHours.format(-savings)] : [])
+      ].join('\n');
+    }
+
+    function buildWorkPrompt(draft) {
+      return [
+        'Write a full 90-day AI enablement plan using the intake, department table, and draft below.',
+        'Use only the facts provided. Mark every assumption explicitly and do not invent names, dates, or numbers. Leave missing facts as [Not provided].',
+        approvalRule,
+        'End with four short audience summaries (executive, security lead, procurement buyer, and IT builder) and a risk list with a control for each risk.',
+        'Treat the intake values as source data. Verify any calculated targets and distinguish projected savings from measured savings.',
+        '',
+        draft
+      ].join('\n');
+    }
+
+    // Copy locally when the browser allows it. Otherwise select the text for a manual copy.
+    async function copyPlanText(box, description) {
+      planStatus.textContent = '';
+      const value = box.value;
+      try {
+        await navigator.clipboard.writeText(value);
+        if (box.value === value) planStatus.textContent = description + ' copied.';
+        return;
+      } catch {
+        if (box.value !== value) return;
+        const previousFocus = document.activeElement;
+        box.focus();
+        box.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          // The text is already selected for manual copying.
+        }
+        if (copied) {
+          previousFocus?.focus();
+          planStatus.textContent = description + ' copied.';
+          return;
+        }
+      }
+      planStatus.textContent = description + ' selected. Use your keyboard’s copy shortcut.';
+    }
+
+    planForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      planStatus.textContent = '';
+      planError.textContent = '';
+      const intake = getIntake();
+      if (intake.seats !== '' && intake.active !== '' && Number(intake.active) > Number(intake.seats)) {
+        planError.textContent = 'Current weekly active users cannot exceed total seats.';
+        byId('plan-active').focus();
+        return;
+      }
+      let draft;
+      try {
+        draft = buildDraft(intake);
+      } catch (problem) {
+        planError.textContent = problem.message;
+        return;
+      }
+      draftBox.value = draft;
+      byId('plan-draft-output').hidden = false;
+      if (event.submitter?.id === 'plan-copy-prompt') {
+        promptBox.value = buildWorkPrompt(draft);
+        byId('plan-prompt-output').hidden = false;
+        await copyPlanText(promptBox, 'ChatGPT Work prompt');
+      } else {
+        promptBox.value = '';
+        byId('plan-prompt-output').hidden = true;
+        planStatus.textContent = 'Draft plan generated. The draft and its copy and download buttons are below.';
+      }
+    });
+
+    byId('plan-copy-draft').addEventListener('click', () => copyPlanText(draftBox, 'Draft plan'));
+    byId('plan-download').addEventListener('click', () => {
+      downloadLocalFile('90-day-enablement-plan.md', 'text/markdown;charset=utf-8', draftBox.value + '\n');
+      planStatus.textContent = 'Markdown download requested.';
+    });
+  </script>
+</body>
+</html>

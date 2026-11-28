@@ -1,0 +1,13 @@
+supplier,item,unit_price,currency,quantity,lead_time_days,incoterm
+Aster Quay Supply,Filter cartridge,12.40,USD,100,8,FCA
+Birch Lantern Supply,Filter cartridge,11.80,USD,100,11,FCA
+Cinder Ferry Goods,Filter cartridge,13.10,USD,100,5,DAP
+Drift Loom Supply,Filter cartridge,12.00,USD,100,,FCA
+Elm Signal Goods,Filter cartridge,12.65,USD,100,7,DAP
+Gull Harbor Textiles,Bath towel,4.85,USD,2000,21,FOB
+Northwind Linens,Bath towel,4.60,USD,2000,28,FOB
+Tidewater Linen,Bath towel,4.60,USD,2000,14,CIF
+Saltmarsh Mills,Bath towel,4.20,EUR,2000,18,DAP
+Cedar Roast Equipment,Coffee machine,1850.00,USD,10,35,EXW
+Lantern Brew Co,Coffee machine,1790.00,USD,,,FCA
+Pinecrest Appliance,Coffee machine,1925.00,USD,10,30,DAP
