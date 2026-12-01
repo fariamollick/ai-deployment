@@ -132,6 +132,21 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
+
+    /* Savings tabs share the dashboard styles and wrap when space is tight. */
+    .savings-tabs { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 1.15rem; }
+    .savings-tabs [aria-selected="true"] { background: var(--pine); color: var(--white); box-shadow: inset 0 -.22rem var(--accent); }
+    .savings-panel { display: grid; gap: .9rem; min-width: 0; }
+    .savings-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .savings-field legend { font-weight: 650; padding: 0; }
+    .savings-pair, .savings-assumptions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .65rem 1rem; margin-top: .35rem; }
+    .savings-assumptions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .savings-touchless { font-weight: 650; margin-inline-start: .4rem; }
+    .savings-panel .results { margin-top: 0; }
+    .savings-note:not(:empty) { margin-top: .55rem; }
+    @media (max-width: 43rem) {
+      .savings-pair, .savings-assumptions { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -334,6 +349,106 @@
       <aside class="missing" aria-label="Inputs missing from the plan">
         <p><strong>Plan data pending</strong> · Quarterly quote volume: [Not specified in plan].</p>
       </aside>
+    </section>
+
+
+    <!-- The savings estimator compares local scenarios without changing either calculator. -->
+    <section id="savings" aria-labelledby="savings-title">
+      <div class="section-head">
+        <h2 id="savings-title">Savings estimator</h2>
+        <p>All figures are scenarios based on the inputs you enter, and nothing leaves your browser.</p>
+      </div>
+      <div class="card">
+        <div class="savings-tabs" role="tablist" aria-label="Savings estimator views">
+          <button type="button" id="savings-po-tab" role="tab" aria-selected="true" aria-controls="savings-po-panel">PO automation</button>
+          <button type="button" id="savings-quote-tab" role="tab" aria-selected="false" aria-controls="savings-quote-panel" tabindex="-1">Quote comparison</button>
+          <button type="button" id="savings-combined-tab" role="tab" aria-selected="false" aria-controls="savings-combined-panel" tabindex="-1">Combined view</button>
+        </div>
+
+        <div class="savings-panel" id="savings-po-panel" role="tabpanel" aria-labelledby="savings-po-tab">
+          <p class="note">PO automation is a second use case. The 90-day plan covers quote comparison only. Replace these illustrative starting values with figures from your purchasing reports.</p>
+          <fieldset class="savings-field">
+            <legend id="savings-pos-label">POs per year the agent could handle (eligible POs)</legend>
+            <div class="savings-pair">
+              <div class="field">
+                <label for="savings-pos-slider" id="savings-pos-slider-label">Adjust with slider</label>
+                <input id="savings-pos-slider" type="range" min="0" max="50000" step="100" value="4000" aria-labelledby="savings-pos-label savings-pos-slider-label">
+              </div>
+              <div class="field">
+                <label for="savings-pos" id="savings-pos-input-label">Enter a number</label>
+                <input id="savings-pos" type="number" min="0" step="1" value="4000" required aria-labelledby="savings-pos-label savings-pos-input-label">
+              </div>
+            </div>
+          </fieldset>
+          <fieldset class="savings-field">
+            <legend id="savings-minutes-label">Minutes a buyer spends on each PO today</legend>
+            <div class="savings-pair">
+              <div class="field">
+                <label for="savings-minutes-slider" id="savings-minutes-slider-label">Adjust with slider</label>
+                <input id="savings-minutes-slider" type="range" min="1" max="120" step="1" value="25" aria-labelledby="savings-minutes-label savings-minutes-slider-label">
+              </div>
+              <div class="field">
+                <label for="savings-minutes" id="savings-minutes-input-label">Enter a number</label>
+                <input id="savings-minutes" type="number" min="0" step="any" value="25" required aria-labelledby="savings-minutes-label savings-minutes-input-label">
+              </div>
+            </div>
+          </fieldset>
+          <p class="note">The estimator uses the exact number typed, even beyond the slider range.</p>
+          <div class="field">
+            <div>
+              <label for="savings-share">Share of eligible POs the agent finishes with no buyer touch</label>
+              <span class="savings-touchless" id="savings-share-value" aria-hidden="true">50%</span>
+            </div>
+            <input id="savings-share" type="range" min="0" max="100" step="5" value="50" aria-valuetext="50%">
+          </div>
+          <details class="file-format">
+            <summary>Optional assumptions</summary>
+            <div class="savings-assumptions">
+              <div class="field">
+                <label for="savings-hourly-cost">Loaded cost per buyer hour (USD)</label>
+                <input id="savings-hourly-cost" type="number" min="0" step="any" value="50" required>
+              </div>
+              <div class="field">
+                <label for="savings-productive-hours">Productive hours per buyer per year</label>
+                <input id="savings-productive-hours" type="number" min="1" step="any" value="1800" required>
+              </div>
+            </div>
+          </details>
+          <p class="note">Multiply eligible POs by the touchless share divided by 100, then by minutes per PO divided by 60. POs a buyer still touches are assumed to save no time.</p>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="results" id="savings-po-results"></div>
+            <p class="note savings-note" id="savings-po-message"></p>
+          </div>
+        </div>
+
+        <div class="savings-panel" id="savings-quote-panel" role="tabpanel" aria-labelledby="savings-quote-tab" tabindex="0" hidden>
+          <p class="note">Edit the Hours-saved calculator to update these figures automatically. Buyer equivalents and value use the assumptions on the PO automation tab.</p>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="results" id="savings-quote-results"></div>
+            <p class="note savings-note" id="savings-quote-message"></p>
+          </div>
+        </div>
+
+        <div class="savings-panel" id="savings-combined-panel" role="tabpanel" aria-labelledby="savings-combined-tab" tabindex="0" hidden>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="table-scroll" role="region" aria-labelledby="savings-combined-caption" tabindex="0">
+              <table class="quote-table">
+                <caption id="savings-combined-caption">Annual buyer capacity by use case</caption>
+                <thead>
+                  <tr><th scope="col">Use case</th><th scope="col">Hours per year</th><th scope="col">Buyer equivalents</th><th scope="col">Value of time (USD)</th></tr>
+                </thead>
+                <tbody>
+                  <tr id="savings-combined-po"><th scope="row">PO automation</th><td></td><td></td><td></td></tr>
+                  <tr id="savings-combined-quote"><th scope="row">Quote comparison</th><td></td><td></td><td></td></tr>
+                  <tr id="savings-combined-total"><th scope="row">Total</th><td></td><td></td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note savings-note" id="savings-combined-message"></p>
+          </div>
+          <p class="note">These are hours of buyer capacity, not cash. They turn into savings only if the time replaces overtime, contractors or open headcount, or if buyers use it to negotiate better prices, which this page does not measure. Time the real work for a few weeks before presenting any figure as a result.</p>
+        </div>
+      </div>
     </section>
 
     <!-- The blank intake generates local text the visitor can copy or download. -->
@@ -1058,6 +1173,142 @@ IT,90,58
       downloadLocalFile('90-day-enablement-plan.md', 'text/markdown;charset=utf-8', draftBox.value + '\n');
       planStatus.textContent = 'Markdown download requested.';
     });
+
+    // Keep the estimator's controls and calculations independent of the existing screens.
+    {
+      const estimator = byId('savings');
+      const tabs = [...estimator.querySelectorAll('[role="tab"]')];
+
+      function selectSavingsTab(selected) {
+        for (const tab of tabs) {
+          const isSelected = tab === selected;
+          tab.setAttribute('aria-selected', String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+          byId(tab.getAttribute('aria-controls')).hidden = !isSelected;
+        }
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectSavingsTab(tab));
+        tab.addEventListener('keydown', (event) => {
+          const nextTabs = {
+            ArrowLeft: tabs[(index + tabs.length - 1) % tabs.length],
+            ArrowRight: tabs[(index + 1) % tabs.length],
+            Home: tabs[0],
+            End: tabs[tabs.length - 1]
+          };
+          if (!Object.hasOwn(nextTabs, event.key)) return;
+          event.preventDefault();
+          const next = nextTabs[event.key];
+          selectSavingsTab(next);
+          next.focus();
+        });
+      });
+
+      const poCount = byId('savings-pos');
+      const minutes = byId('savings-minutes');
+      const share = byId('savings-share');
+      const cost = byId('savings-hourly-cost');
+      const productive = byId('savings-productive-hours');
+      const poResults = byId('savings-po-results');
+      const quoteResults = byId('savings-quote-results');
+      const formatWhole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+      const formatEquivalent = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const formatDollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+      const unavailable = 'n/a';
+
+      function validSavingsInput(input) {
+        return input.validity.valid && Number.isFinite(input.valueAsNumber);
+      }
+
+      // The range snaps to an allowed position. A typed value stays exact in the number box.
+      for (const [slider, number] of [[byId('savings-pos-slider'), poCount], [byId('savings-minutes-slider'), minutes]]) {
+        slider.addEventListener('input', () => { number.value = slider.value; });
+        number.addEventListener('input', () => {
+          if (validSavingsInput(number)) slider.value = number.value;
+        });
+      }
+
+      function annualPoHours(percentage) {
+        return poCount.valueAsNumber * (percentage / 100) * (minutes.valueAsNumber / 60);
+      }
+
+      function annualQuoteHours() {
+        if (!Number.isSafeInteger(quotes.valueAsNumber) || ![quotes, currentHours, targetHours].every(validSavingsInput)) return null;
+        return Math.max(0, quotes.valueAsNumber * (currentHours.valueAsNumber - targetHours.valueAsNumber)) * 4;
+      }
+
+      function displayMetric(amount, formatter) {
+        return Number.isFinite(amount) ? formatter.format(amount) : unavailable;
+      }
+
+      function capacityValues(hours, assumptionsValid) {
+        if (!Number.isFinite(hours)) return [unavailable, unavailable, unavailable];
+        return [
+          formatWhole.format(hours),
+          assumptionsValid ? displayMetric(hours / productive.valueAsNumber, formatEquivalent) : unavailable,
+          assumptionsValid ? displayMetric(hours * cost.valueAsNumber, formatDollars) : unavailable
+        ];
+      }
+
+      function capacityCards(hours, assumptionsValid) {
+        const [annual, equivalents, value] = capacityValues(hours, assumptionsValid);
+        return [
+          ['Buyer hours freed per year', annual],
+          ['Per quarter', formatWhole.format(hours / 4)],
+          ['Buyer equivalents', equivalents],
+          ['Value of that time per year', value]
+        ];
+      }
+
+      function updateSavings() {
+        const percentage = share.valueAsNumber;
+        const percentText = percentage + '%';
+        byId('savings-share-value').textContent = percentText;
+        share.setAttribute('aria-valuetext', percentText);
+
+        const assumptionsValid = [cost, productive].every(validSavingsInput);
+        const assumptionsMessage = assumptionsValid ? '' : 'Enter a valid hourly cost and productive hours per buyer to see buyer equivalents and value.';
+        const poValid = [poCount, minutes].every(validSavingsInput) && Number.isSafeInteger(poCount.valueAsNumber);
+        const poHours = poValid ? annualPoHours(percentage) : null;
+        const low = poValid ? annualPoHours(Math.max(0, percentage - 20)) : null;
+        const high = poValid ? annualPoHours(Math.min(100, percentage + 20)) : null;
+        if (Number.isFinite(poHours)) {
+          showResults(poResults, [
+            ...capacityCards(poHours, assumptionsValid),
+            ['Annual hours at Â±20 percentage points', Number.isFinite(low) && Number.isFinite(high) ? formatWhole.format(low) + ' to ' + formatWhole.format(high) : unavailable]
+          ]);
+        } else {
+          poResults.textContent = poValid ? 'The PO estimate is too large. Enter smaller values.' : 'Enter a valid whole PO count and nonnegative minutes per PO.';
+        }
+        byId('savings-po-message').textContent = Number.isFinite(poHours) ? assumptionsMessage : '';
+
+        const quoteHours = annualQuoteHours();
+        if (Number.isFinite(quoteHours)) {
+          showResults(quoteResults, capacityCards(quoteHours, assumptionsValid));
+        } else {
+          quoteResults.textContent = quoteHours === null ? 'Enter a valid quote count and hour values in the Hours-saved calculator.' : 'The annual quote estimate is too large. Enter smaller values in the Hours-saved calculator.';
+        }
+        byId('savings-quote-message').textContent = Number.isFinite(quoteHours) ? assumptionsMessage : '';
+
+        // Sum unrounded annual hours, then format each row for display.
+        const bothAvailable = Number.isFinite(poHours) && Number.isFinite(quoteHours);
+        const combinedHours = bothAvailable ? poHours + quoteHours : null;
+        for (const [row, hours] of [['po', poHours], ['quote', quoteHours], ['total', combinedHours]]) {
+          const values = capacityValues(hours, assumptionsValid);
+          byId('savings-combined-' + row).querySelectorAll('td').forEach((cell, index) => {
+            cell.textContent = values[index];
+          });
+        }
+        const combinedMessage = !bothAvailable ? 'A combined total needs valid PO and quote estimates.'
+          : !Number.isFinite(combinedHours) ? 'The combined estimate is too large. Enter smaller values.' : '';
+        byId('savings-combined-message').textContent = [combinedMessage, assumptionsMessage].filter(Boolean).join(' ');
+      }
+
+      estimator.addEventListener('input', updateSavings);
+      [quotes, currentHours, targetHours].forEach((input) => input.addEventListener('input', updateSavings));
+      updateSavings();
+    }
   </script>
 </body>
 </html>
